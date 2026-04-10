@@ -1,0 +1,480 @@
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: #2a2a3a;
+  color: #e0e0e0;
+  font-family: 'Press Start 2P', monospace;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  image-rendering: pixelated;
+}
+
+#app { width: 512px; max-width: 100vw; }
+
+/* ==================
+   Screens
+   ================== */
+.screen { display: none; }
+.screen.active { display: flex; flex-direction: column; align-items: center; }
+
+/* Start Screen */
+#start-screen { gap: 1.5rem; padding: 3rem 1.5rem; }
+#start-screen h1 { font-size: 1rem; color: #ffd700; text-align: center; line-height: 1.6; }
+.subtitle { color: #888; font-size: 0.55rem; }
+.description { color: #666; font-size: 0.5rem; text-align: center; max-width: 400px; line-height: 1.8; }
+
+/* Buttons */
+.btn-primary {
+  background: #c03028;
+  color: white;
+  border: 3px solid #7a1a14;
+  padding: 0.8rem 2rem;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.6rem;
+  cursor: pointer;
+  transition: background 0.15s;
+  image-rendering: pixelated;
+}
+.btn-primary:hover { background: #e04038; }
+.btn-primary:disabled { background: #555; border-color: #333; cursor: not-allowed; }
+
+/* Type Selection */
+#type-screen { gap: 1.5rem; padding: 2rem 1.5rem; }
+#type-screen h2 { color: #ffd700; font-size: 0.75rem; }
+
+.type-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; width: 100%; max-width: 380px; }
+.type-choice-btn {
+  padding: 1rem;
+  border: 3px solid rgba(0,0,0,0.3);
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.65rem;
+  cursor: pointer;
+  color: white;
+  text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+  transition: all 0.15s;
+}
+.type-choice-btn:hover { transform: scale(1.04); border-color: white; }
+
+.loading-text { color: #888; font-size: 0.5rem; }
+
+/* Team Preview */
+#team-screen { gap: 1rem; padding: 1.5rem; }
+#team-screen h2 { color: #ffd700; font-size: 0.7rem; }
+.team-type-badge {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.5rem; padding: 0.3rem 0.8rem; color: white;
+  border: 2px solid rgba(0,0,0,0.3);
+}
+
+.team-preview { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; width: 100%; }
+.team-pokemon-card {
+  background: #1a1a2e;
+  border: 2px solid #444;
+  padding: 0.5rem;
+  display: flex; flex-direction: column; gap: 0.2rem;
+}
+.team-pokemon-card .card-name { font-size: 0.5rem; font-weight: 700; }
+.team-pokemon-card .card-sprite { height: 48px; display: flex; align-items: center; }
+.team-pokemon-card .card-sprite img { max-height: 48px; image-rendering: pixelated; }
+.team-pokemon-card .card-info { font-size: 0.35rem; color: #aaa; line-height: 1.6; }
+.team-pokemon-card .card-moves { font-size: 0.3rem; color: #777; line-height: 1.8; }
+
+/* Round Intro */
+#round-intro { padding: 3rem 1.5rem; justify-content: center; }
+.round-intro-content { display: flex; flex-direction: column; align-items: center; gap: 1rem; }
+.round-number { font-size: 0.5rem; color: #888; letter-spacing: 2px; }
+.opponent-name { font-size: 0.8rem; color: #c03028; }
+.difficulty-dots { display: flex; gap: 0.4rem; }
+.diff-dot { width: 14px; height: 14px; background: #333; border: 2px solid #555; }
+.diff-dot.active { background: #c03028; border-color: #e04038; }
+
+/* ==================
+   Battle Screen - Diamond/Pearl Style
+   ================== */
+#battle-screen { flex-direction: column; gap: 0; }
+#battle-screen.active { display: flex; }
+
+#round-bar {
+  background: #1a1a2e;
+  padding: 0.4rem 0.8rem;
+  display: flex; justify-content: space-between;
+  font-size: 0.4rem;
+  border: 2px solid #444;
+  border-bottom: none;
+}
+#round-indicator { color: #ffd700; }
+#score-indicator { color: #888; }
+
+/* Battle Field - grassy background */
+#battle-field {
+  background: linear-gradient(180deg, #88c8e8 0%, #88c8e8 40%, #60a840 40%, #48983c 100%);
+  border: 2px solid #444;
+  border-bottom: none;
+  padding: 1rem 1.2rem;
+  min-height: 260px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+/* Pokemon displays */
+.pokemon-display { display: flex; flex-direction: column; gap: 0.2rem; }
+.opponent-side { align-items: flex-end; }
+.player-side { align-items: flex-start; }
+
+/* DP-style info panel */
+.pokemon-info-panel {
+  background: linear-gradient(180deg, #f8f8f0 0%, #d8d8c8 100%);
+  border: 2px solid #888;
+  border-radius: 8px;
+  padding: 0.4rem 0.6rem;
+  color: #333;
+  min-width: 180px;
+}
+
+.pokemon-info {
+  display: flex; align-items: center; gap: 0.4rem;
+}
+.pokemon-name { font-size: 0.5rem; color: #333; font-weight: 700; }
+.pokemon-level { font-size: 0.35rem; color: #666; }
+
+.pokemon-types { display: flex; gap: 0.2rem; margin-top: 0.15rem; }
+
+.type-badge {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.3rem;
+  padding: 0.1rem 0.35rem;
+  color: white;
+  border: 1px solid rgba(0,0,0,0.2);
+}
+
+/* HP bar DP style - thin with label */
+.hp-row { display: flex; align-items: center; gap: 0.3rem; margin-top: 0.2rem; }
+.hp-label { font-size: 0.35rem; color: #d4a017; font-weight: 700; }
+.hp-bar-container {
+  flex: 1; height: 5px;
+  background: #444;
+  border-radius: 3px;
+  overflow: hidden;
+  border: 1px solid #666;
+}
+.hp-bar {
+  height: 100%;
+  background: #4caf50;
+  transition: width 0.6s ease, background 0.3s;
+  width: 100%;
+}
+.hp-bar.yellow { background: #e8a317; }
+.hp-bar.red { background: #c03028; }
+.hp-text { font-size: 0.3rem; color: #555; text-align: right; margin-top: 0.1rem; }
+
+/* Status badges */
+.pokemon-status-badge { min-height: 0.8rem; margin-top: 0.1rem; }
+.status-badge {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.3rem;
+  padding: 0.1rem 0.35rem;
+  color: white;
+}
+.status-brn { background: #e85d04; }
+.status-par { background: #d4a017; color: #333; }
+.status-slp { background: #777; }
+.status-frz { background: #48cae4; color: #333; }
+.status-psn { background: #a040a0; }
+.status-tox { background: #7b2d8e; }
+
+/* Sprites */
+.pokemon-sprite { height: 96px; display: flex; align-items: flex-end; justify-content: center; cursor: pointer; }
+.pokemon-sprite img { max-height: 96px; image-rendering: pixelated; transition: transform 0.15s; }
+.pokemon-sprite:hover img { transform: scale(1.06); }
+
+/* Damage number popup */
+.damage-popup {
+  position: absolute;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #ff4444;
+  text-shadow: 1px 1px 0 #000, -1px -1px 0 #000;
+  pointer-events: none;
+  animation: damageFloat 1.2s ease-out forwards;
+  z-index: 50;
+}
+.damage-popup.heal { color: #4caf50; }
+.damage-popup.crit { color: #ffd700; font-size: 0.8rem; }
+
+@keyframes damageFloat {
+  0% { opacity: 1; transform: translateY(0) scale(1); }
+  60% { opacity: 1; transform: translateY(-30px) scale(1.1); }
+  100% { opacity: 0; transform: translateY(-50px) scale(0.8); }
+}
+
+/* Effectiveness flash */
+.effectiveness-flash {
+  position: absolute;
+  font-size: 0.4rem;
+  color: white;
+  text-shadow: 1px 1px 0 #000;
+  pointer-events: none;
+  animation: flashFade 1.5s ease-out forwards;
+  z-index: 50;
+}
+
+@keyframes flashFade {
+  0% { opacity: 0; transform: scale(0.5); }
+  20% { opacity: 1; transform: scale(1.1); }
+  80% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* Hit shake animation */
+@keyframes hitShake {
+  0%, 100% { transform: translateX(0); }
+  15% { transform: translateX(-6px); }
+  30% { transform: translateX(5px); }
+  45% { transform: translateX(-4px); }
+  60% { transform: translateX(3px); }
+  75% { transform: translateX(-2px); }
+}
+
+.sprite-hit { animation: hitShake 0.4s ease-in-out; }
+
+/* Faint animation */
+@keyframes faintDrop {
+  0% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(40px); }
+}
+
+.sprite-faint img { animation: faintDrop 0.6s ease-in forwards; }
+
+/* ==================
+   Battle Log - DP Text Box Style
+   ================== */
+#battle-log {
+  background: linear-gradient(180deg, #f0f0e8 0%, #e0e0d0 100%);
+  border: 3px solid #888;
+  border-radius: 8px;
+  margin: 0 0.3rem;
+  padding: 0.6rem 0.8rem;
+  min-height: 60px;
+  max-height: 80px;
+  overflow-y: auto;
+}
+
+#log-content { display: flex; flex-direction: column; gap: 0.15rem; }
+
+.log-line { font-size: 0.4rem; color: #333; line-height: 1.6; }
+.log-line.damage { color: #c03028; }
+.log-line.heal { color: #4caf50; }
+.log-line.info { color: #333; }
+.log-line.boost { color: #d4a017; }
+.log-line.faint { color: #c03028; }
+.log-line.win { color: #c03028; font-size: 0.5rem; }
+.log-line.switch { color: #4070c0; }
+
+/* DP Scrollbar */
+#battle-log::-webkit-scrollbar { width: 4px; }
+#battle-log::-webkit-scrollbar-track { background: transparent; }
+#battle-log::-webkit-scrollbar-thumb { background: #aaa; border-radius: 2px; }
+
+/* ==================
+   Controls - DP Bottom Screen Style
+   ================== */
+#controls {
+  background: linear-gradient(180deg, #2a3a5a 0%, #1a2a4a 100%);
+  border: 2px solid #444;
+  border-top: 3px solid #556;
+  padding: 0.8rem;
+  min-height: 120px;
+}
+
+.control-panel { display: none; }
+.control-panel.active { display: flex; flex-direction: column; gap: 0.5rem; }
+
+#action-buttons.active { flex-direction: row; gap: 0.5rem; }
+
+.btn-action {
+  background: linear-gradient(180deg, #3a5a8a 0%, #2a4a7a 100%);
+  color: #e0e0e0;
+  border: 2px solid #5a7aaa;
+  padding: 0.8rem;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.55rem;
+  cursor: pointer;
+  transition: all 0.15s;
+  flex: 1;
+}
+.btn-action:hover { background: linear-gradient(180deg, #4a6a9a 0%, #3a5a8a 100%); border-color: #ffd700; color: #ffd700; }
+
+.btn-back {
+  background: none;
+  color: #888;
+  border: 1px solid #556;
+  padding: 0.4rem 1rem;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.35rem;
+  cursor: pointer;
+  margin-top: 0.3rem;
+}
+.btn-back:hover { color: #e0e0e0; border-color: #aaa; }
+
+/* Move grid - DP style with type-colored backgrounds */
+#moves-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; }
+
+.move-btn {
+  background: linear-gradient(180deg, #3a5a8a 0%, #2a4a7a 100%);
+  border: 2px solid #5a7aaa;
+  color: #e0e0e0;
+  padding: 0.5rem;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: flex; flex-direction: column; gap: 0.15rem;
+  text-align: center;
+}
+.move-btn:hover:not(:disabled) { border-color: #ffd700; transform: scale(1.02); }
+.move-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+.move-name { font-family: 'Press Start 2P', monospace; font-size: 0.4rem; }
+.move-type-badge {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.25rem;
+  padding: 0.1rem 0.3rem;
+  color: white;
+  align-self: center;
+  border: 1px solid rgba(0,0,0,0.2);
+}
+.move-info { font-size: 0.25rem; color: #aaa; font-family: 'Press Start 2P', monospace; }
+.move-pp { font-size: 0.25rem; color: #777; font-family: 'Press Start 2P', monospace; }
+
+/* Type background colors for move buttons */
+.type-bug { border-color: #a8b820; }
+.type-dark { border-color: #705848; }
+.type-dragon { border-color: #7038f8; }
+.type-electric { border-color: #f8d030; }
+.type-fairy { border-color: #ee99ac; }
+.type-fighting { border-color: #c03028; }
+.type-fire { border-color: #f08030; }
+.type-flying { border-color: #a890f0; }
+.type-ghost { border-color: #705898; }
+.type-grass { border-color: #78c850; }
+.type-ground { border-color: #e0c068; }
+.type-ice { border-color: #98d8d8; }
+.type-normal { border-color: #a8a878; }
+.type-poison { border-color: #a040a0; }
+.type-psychic { border-color: #f85888; }
+.type-rock { border-color: #b8a038; }
+.type-steel { border-color: #b8b8d0; }
+.type-water { border-color: #6890f0; }
+
+/* Type badge backgrounds */
+.type-bg-bug { background: #a8b820; }
+.type-bg-dark { background: #705848; }
+.type-bg-dragon { background: #7038f8; }
+.type-bg-electric { background: #f8d030; color: #333; }
+.type-bg-fairy { background: #ee99ac; color: #333; }
+.type-bg-fighting { background: #c03028; }
+.type-bg-fire { background: #f08030; }
+.type-bg-flying { background: #a890f0; }
+.type-bg-ghost { background: #705898; }
+.type-bg-grass { background: #78c850; }
+.type-bg-ground { background: #e0c068; color: #333; }
+.type-bg-ice { background: #98d8d8; color: #333; }
+.type-bg-normal { background: #a8a878; }
+.type-bg-poison { background: #a040a0; }
+.type-bg-psychic { background: #f85888; }
+.type-bg-rock { background: #b8a038; }
+.type-bg-steel { background: #b8b8d0; color: #333; }
+.type-bg-water { background: #6890f0; }
+
+/* Switch grid */
+#switch-grid, #force-switch-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; }
+
+.switch-btn {
+  background: linear-gradient(180deg, #3a5a8a 0%, #2a4a7a 100%);
+  border: 2px solid #5a7aaa;
+  color: #e0e0e0;
+  padding: 0.4rem;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: flex; gap: 0.4rem; align-items: center;
+  text-align: left;
+}
+.switch-btn:hover:not(:disabled) { border-color: #48cae4; }
+.switch-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+.switch-sprite { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; }
+.switch-sprite img { max-height: 40px; max-width: 40px; image-rendering: pixelated; }
+
+.switch-text { display: flex; flex-direction: column; gap: 0.1rem; }
+.switch-pokemon-name { font-family: 'Press Start 2P', monospace; font-size: 0.35rem; }
+.switch-pokemon-hp { font-size: 0.25rem; color: #aaa; font-family: 'Press Start 2P', monospace; }
+
+.switch-prompt { color: #ffd700; font-size: 0.45rem; margin-bottom: 0.25rem; }
+.waiting-text { color: #888; text-align: center; font-size: 0.45rem; padding: 1rem; }
+
+/* Round result */
+.round-result-text { text-align: center; font-size: 0.55rem; margin-bottom: 0.5rem; }
+#round-result-panel.active { align-items: center; }
+
+/* ==================
+   Gauntlet Complete
+   ================== */
+#complete-screen { padding: 3rem 1.5rem; }
+.complete-content { display: flex; flex-direction: column; align-items: center; gap: 1rem; }
+#complete-title { font-size: 0.75rem; color: #ffd700; }
+#complete-record { font-size: 0.5rem; color: #aaa; }
+#complete-summary { display: flex; gap: 0.4rem; }
+.round-pip {
+  width: 24px; height: 24px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.35rem;
+  border: 2px solid rgba(0,0,0,0.3);
+}
+.round-pip.win { background: #4caf50; color: white; }
+.round-pip.loss { background: #c03028; color: white; }
+
+/* ==================
+   Stats Modal
+   ================== */
+.modal {
+  display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(0,0,0,0.7); z-index: 100; align-items: center; justify-content: center;
+}
+.modal.active { display: flex; }
+
+.modal-content {
+  background: linear-gradient(180deg, #2a3a5a 0%, #1a2a4a 100%);
+  border: 3px solid #5a7aaa;
+  padding: 1.2rem; width: 320px; max-width: 90vw;
+}
+.modal-content.player-modal { border-color: #6890f0; }
+.modal-content.opponent-modal { border-color: #c03028; }
+
+.modal-label { font-size: 0.3rem; letter-spacing: 1px; margin-bottom: 0.3rem; }
+.modal-label.player { color: #6890f0; }
+.modal-label.opponent { color: #c03028; }
+
+.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; }
+.modal-pokemon-name { font-size: 0.6rem; color: #ffd700; }
+.modal-close { background: none; border: none; color: #888; font-size: 1.2rem; cursor: pointer; }
+.modal-close:hover { color: #e0e0e0; }
+
+.modal-types { display: flex; gap: 0.3rem; margin-bottom: 0.4rem; }
+.modal-types .type-badge { font-size: 0.35rem; padding: 0.15rem 0.5rem; }
+
+.modal-ability, .modal-item { font-size: 0.35rem; color: #aaa; margin-bottom: 0.2rem; line-height: 1.6; }
+.modal-ability span, .modal-item span { color: #e0e0e0; }
+
+.stats-grid {
+  display: grid; grid-template-columns: auto 1fr auto;
+  gap: 0.3rem 0.5rem; margin-top: 0.5rem; align-items: center;
+}
+.stat-label { font-size: 0.35rem; color: #aaa; text-align: right; }
+.stat-bar-container { height: 8px; background: #0a0a1a; border: 1px solid #333; overflow: hidden; }
+.stat-bar { height: 100%; transition: width 0.3s; }
+.stat-value { font-size: 0.35rem; color: #e0e0e0; min-width: 30px; text-align: right; }

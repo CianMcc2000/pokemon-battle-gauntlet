@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tic-Tac-Toe vs Claude</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #0a0a0a;
+      color: #e0e0e0;
+      font-family: 'Courier New', monospace;
+    }
+
+    h1 {
+      font-size: 1.8rem;
+      margin-bottom: 0.25rem;
+      color: #d4a574;
+    }
+
+    .subtitle {
+      font-size: 0.85rem;
+      color: #666;
+      margin-bottom: 2rem;
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, 120px);
+      grid-template-rows: repeat(3, 120px);
+      gap: 4px;
+    }
+
+    .cell {
+      background: #1a1a1a;
+      border: 1px solid #333;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .cell:hover:not(.taken) {
+      background: #222;
+      border-color: #555;
+    }
+
+    .cell.taken {
+      cursor: default;
+    }
+
+    .cell.x {
+      color: #7eb8da;
+    }
+
+    .cell.o {
+      color: #d4a574;
+    }
+
+    .cell.win {
+      background: #1a2a1a;
+      border-color: #4a4;
+    }
+
+    .status {
+      margin-top: 1.5rem;
+      font-size: 1.1rem;
+      height: 1.5rem;
+      color: #999;
+    }
+
+    .status.your-turn {
+      color: #7eb8da;
+    }
+
+    .status.claude-turn {
+      color: #d4a574;
+    }
+
+    .status.game-over {
+      color: #e0e0e0;
+      font-weight: bold;
+    }
+
+    button {
+      margin-top: 1.5rem;
+      padding: 0.6rem 1.8rem;
+      background: none;
+      border: 1px solid #444;
+      color: #999;
+      font-family: 'Courier New', monospace;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    button:hover {
+      border-color: #888;
+      color: #e0e0e0;
+    }
+
+    .score {
+      margin-top: 2rem;
+      font-size: 0.85rem;
+      color: #555;
+    }
+
+    .score span {
+      margin: 0 1rem;
+    }
+
+    .score .you-score { color: #7eb8da; }
+    .score .claude-score { color: #d4a574; }
+  </style>
+</head>
+<body>
+  <h1>Tic-Tac-Toe</h1>
+  <p class="subtitle">you (X) vs claude (O)</p>
+
+  <div class="board" id="board"></div>
+  <div class="status your-turn" id="status">your move</div>
+  <button id="reset">new game</button>
+  <div class="score">
+    <span class="you-score" id="you-score">you: 0</span>
+    <span style="color: #333">|</span>
+    <span class="claude-score" id="claude-score">claude: 0</span>
+    <span style="color: #333">|</span>
+    <span id="draw-score">draws: 0</span>
+  </div>
+
+  <script>
+    const board = Array(9).fill(null);
+    const boardEl = document.getElementById('board');
+    const statusEl = document.getElementById('status');
+    const resetBtn = document.getElementById('reset');
+    let gameOver = false;
+    let scores = { you: 0, claude: 0, draws: 0 };
+
+    const WINS = [
+      [0,1,2],[3,4,5],[6,7,8],
+      [0,3,6],[1,4,7],[2,5,8],
+      [0,4,8],[2,4,6]
+    ];
+
+    function createBoard() {
+      boardEl.innerHTML = '';
+      for (let i = 0; i < 9; i++) {
+        const cell = document.createElement('div');
+        cell.className = 'cell';
+        cell.dataset.index = i;
+        cell.addEventListener('click', () => handleClick(i));
+        boardEl.appendChild(cell);
+      }
+    }
+
+    function handleClick(i) {
+      if (board[i] || gameOver) return;
+
+      makeMove(i, 'X');
+
+      const winner = checkWinner();
+      if (winner || board.every(c => c)) {
+        endGame(winner);
+        return;
+      }
+
+      statusEl.textContent = 'claude is thinking...';
+      statusEl.className = 'status claude-turn';
+
+      setTimeout(() => {
+        const move = claudeMove();
+        makeMove(move, 'O');
+
+        const w = checkWinner();
+        if (w || board.every(c => c)) {
+          endGame(w);
+        } else {
+          statusEl.textContent = 'your move';
+          statusEl.className = 'status your-turn';
+        }
+      }, 400);
+    }
+
+    function makeMove(i, player) {
+      board[i] = player;
+      const cells = boardEl.children;
+      cells[i].textContent = player;
+      cells[i].classList.add('taken', player.toLowerCase());
+    }
+
+    function checkWinner() {
+      for (const [a, b, c] of WINS) {
+        if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+          return { player: board[a], line: [a, b, c] };
+        }
+      }
+      return null;
+    }
+
+    function endGame(winner) {
+      gameOver = true;
+      if (winner) {
+        winner.line.forEach(i => boardEl.children[i].classList.add('win'));
+        if (winner.player === 'X') {
+          statusEl.textContent = 'you win!';
+          scores.you++;
+        } else {
+          statusEl.textContent = 'claude wins';
+          scores.claude++;
+        }
+      } else {
+        statusEl.textContent = 'draw';
+        scores.draws++;
+      }
+      statusEl.className = 'status game-over';
+      updateScores();
+    }
+
+    function updateScores() {
+      document.getElementById('you-score').textContent = `you: ${scores.you}`;
+      document.getElementById('claude-score').textContent = `claude: ${scores.claude}`;
+      document.getElementById('draw-score').textContent = `draws: ${scores.draws}`;
+    }
+
+    // Minimax AI
+    function claudeMove() {
+      let bestScore = -Infinity;
+      let bestMove = -1;
+
+      for (let i = 0; i < 9; i++) {
+        if (!board[i]) {
+          board[i] = 'O';
+          const score = minimax(board, 0, false);
+          board[i] = null;
+          if (score > bestScore) {
+            bestScore = score;
+            bestMove = i;
+          }
+        }
+      }
+      return bestMove;
+    }
+
+    function minimax(b, depth, isMaximizing) {
+      const winner = checkWinner();
+      if (winner) return winner.player === 'O' ? 10 - depth : depth - 10;
+      if (b.every(c => c)) return 0;
+
+      if (isMaximizing) {
+        let best = -Infinity;
+        for (let i = 0; i < 9; i++) {
+          if (!b[i]) {
+            b[i] = 'O';
+            best = Math.max(best, minimax(b, depth + 1, false));
+            b[i] = null;
+          }
+        }
+        return best;
+      } else {
+        let best = Infinity;
+        for (let i = 0; i < 9; i++) {
+          if (!b[i]) {
+            b[i] = 'X';
+            best = Math.min(best, minimax(b, depth + 1, true));
+            b[i] = null;
+          }
+        }
+        return best;
+      }
+    }
+
+    function reset() {
+      board.fill(null);
+      gameOver = false;
+      statusEl.textContent = 'your move';
+      statusEl.className = 'status your-turn';
+      createBoard();
+    }
+
+    resetBtn.addEventListener('click', reset);
+    createBoard();
+  </script>
+</body>
+</html>

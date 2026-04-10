@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pokemon Battle Gauntlet</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Start Screen -->
+    <div id="start-screen" class="screen active">
+      <h1>Pokemon Battle Gauntlet</h1>
+      <p class="subtitle">5 Rounds | Monotype Challenge</p>
+      <p class="description">Choose your type. Build your team. Defeat 5 trainers of increasing difficulty.</p>
+      <button id="start-btn" class="btn-primary">Begin Gauntlet</button>
+    </div>
+
+    <!-- Type Select Screen -->
+    <div id="type-screen" class="screen">
+      <h2>Choose Your Type</h2>
+      <p class="subtitle">Your entire team will share this type</p>
+      <div id="type-choices" class="type-choices"></div>
+      <p class="loading-text" id="type-loading" style="display:none;">Generating your team...</p>
+    </div>
+
+    <!-- Team Preview Screen -->
+    <div id="team-screen" class="screen">
+      <h2>Your Team</h2>
+      <div class="team-type-badge" id="team-type-label"></div>
+      <div id="team-preview" class="team-preview"></div>
+      <button id="begin-battle-btn" class="btn-primary">Start Round 1</button>
+    </div>
+
+    <!-- Round Intro Screen -->
+    <div id="round-intro" class="screen">
+      <div class="round-intro-content">
+        <p class="round-number" id="round-number"></p>
+        <p class="opponent-name" id="opponent-name"></p>
+        <div class="difficulty-dots" id="difficulty-dots"></div>
+        <button id="fight-round-btn" class="btn-primary">Fight!</button>
+      </div>
+    </div>
+
+    <!-- Battle Screen -->
+    <div id="battle-screen" class="screen">
+      <!-- Round indicator -->
+      <div id="round-bar">
+        <span id="round-indicator"></span>
+        <span id="score-indicator"></span>
+      </div>
+
+      <div id="battle-field">
+        <!-- Opponent side -->
+        <div class="pokemon-display opponent-side" id="opp-display">
+          <div class="pokemon-info-panel">
+            <div class="pokemon-info">
+              <span class="pokemon-name" id="opp-name">???</span>
+              <span class="pokemon-level" id="opp-level"></span>
+            </div>
+            <div class="pokemon-types" id="opp-types"></div>
+            <div class="pokemon-status-badge" id="opp-status"></div>
+            <div class="hp-row">
+              <span class="hp-label">HP</span>
+              <div class="hp-bar-container">
+                <div class="hp-bar" id="opp-hp-bar"></div>
+              </div>
+            </div>
+            <div class="hp-text" id="opp-hp-text"></div>
+          </div>
+          <div class="pokemon-sprite" id="opp-sprite" title="Click for stats"></div>
+        </div>
+
+        <!-- Player side -->
+        <div class="pokemon-display player-side" id="player-display">
+          <div class="pokemon-sprite" id="player-sprite" title="Click for stats"></div>
+          <div class="pokemon-info-panel">
+            <div class="pokemon-info">
+              <span class="pokemon-name" id="player-name">???</span>
+              <span class="pokemon-level" id="player-level"></span>
+            </div>
+            <div class="pokemon-types" id="player-types"></div>
+            <div class="pokemon-status-badge" id="player-status"></div>
+            <div class="hp-row">
+              <span class="hp-label">HP</span>
+              <div class="hp-bar-container">
+                <div class="hp-bar" id="player-hp-bar"></div>
+              </div>
+            </div>
+            <div class="hp-text" id="player-hp-text"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Battle Log -->
+      <div id="battle-log">
+        <div id="log-content"></div>
+      </div>
+
+      <!-- Controls -->
+      <div id="controls">
+        <div id="action-buttons" class="control-panel">
+          <button class="btn-action" id="btn-fight">Fight</button>
+          <button class="btn-action" id="btn-pokemon">Pokemon</button>
+        </div>
+
+        <div id="move-buttons" class="control-panel">
+          <div id="moves-grid"></div>
+          <button class="btn-back" id="btn-back-moves">Back</button>
+        </div>
+
+        <div id="switch-buttons" class="control-panel">
+          <div id="switch-grid"></div>
+          <button class="btn-back" id="btn-back-switch">Back</button>
+        </div>
+
+        <div id="force-switch" class="control-panel">
+          <p class="switch-prompt">Choose a Pokemon to send out:</p>
+          <div id="force-switch-grid"></div>
+        </div>
+
+        <div id="waiting" class="control-panel">
+          <p class="waiting-text">Waiting...</p>
+        </div>
+
+        <div id="round-result-panel" class="control-panel">
+          <p class="round-result-text" id="round-result-text"></p>
+          <button class="btn-primary" id="btn-next-round">Next Round</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Gauntlet Complete Screen -->
+    <div id="complete-screen" class="screen">
+      <div class="complete-content">
+        <h2 id="complete-title"></h2>
+        <p id="complete-record"></p>
+        <div id="complete-summary"></div>
+        <button class="btn-primary" id="btn-play-again">Play Again</button>
+      </div>
+    </div>
+
+    <!-- Stats Modal -->
+    <div id="stats-modal" class="modal">
+      <div class="modal-content" id="modal-box">
+        <div class="modal-label" id="modal-label"></div>
+        <div class="modal-header">
+          <span class="modal-pokemon-name" id="modal-name"></span>
+          <button class="modal-close" id="modal-close">&times;</button>
+        </div>
+        <div class="modal-types" id="modal-types"></div>
+        <div class="modal-ability" id="modal-ability"></div>
+        <div class="modal-item" id="modal-item"></div>
+        <div class="stats-grid" id="modal-stats"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
